@@ -1,0 +1,11 @@
+﻿<UserControl x:Class="SafeLearning.Views.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- דף זמני: כאן ייבנה בהמשך טיימר סשן הלימוד -->
+    <StackPanel Margin="24">
+        <TextBlock Text="מסך ראשי" FontSize="24" FontWeight="Bold"/>
+        <TextBlock Text="כאן יופיע טיימר סשן הלימוד."
+                   FontSize="16" Foreground="Gray" Margin="0,12,0,0"/>
+    </StackPanel>
+</UserControl>

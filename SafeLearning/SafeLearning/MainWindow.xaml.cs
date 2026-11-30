@@ -1,61 +1,53 @@
-﻿using System.Windows;           // הספרייה של WPF
-using SafeLearning.Services;    // כדי להשתמש ב-SubjectService
+﻿using System.Windows;            // Window, RoutedEventArgs
+using System.Windows.Controls;   // Button, UserControl
+using System.Windows.Media;      // צבעים
+using SafeLearning.Views;        // הדפים
 
 namespace SafeLearning
 {
-    // הקוד של החלון הראשי
+    // החלון הראשי: תפריט קבוע ואזור תוכן שמתחלף
     public partial class MainWindow : Window
     {
-        // שכבת הלוגיקה של המקצועות
-        private readonly SubjectService _subjectService = new();
+        // צבע הרקע של הכפתור שנבחר
+        private readonly Brush _selectedBrush =
+            new SolidColorBrush(Color.FromRgb(0xDB, 0xEA, 0xFE));
 
         public MainWindow()
         {
-            // בונה את החלון לפי קובץ ה-XAML
             InitializeComponent();
 
-            // טוענת את המקצועות השמורים כשהחלון נפתח
-            LoadSubjects();
+            // בפתיחה מוצג הדף הראשי
+            ShowPage(new HomePage(), HomeButton);
         }
 
-        // רצה בלחיצה על "הוסף" או על Enter
-        private void AddButton_Click(object sender, RoutedEventArgs e)
+        // מציגה דף באזור התוכן ומסמנת את הכפתור שלו בתפריט
+        private void ShowPage(UserControl page, Button selectedButton)
         {
-            try
-            {
-                // שולחת את הקלט לשכבת הלוגיקה
-                string? error = _subjectService.AddSubject(SubjectTextBox.Text);
+            PageContent.Content = page;
 
-                // מציגה שגיאה, או טקסט ריק אם הכול תקין
-                ErrorTextBlock.Text = error ?? "";
+            // מנקה את הסימון מכל הכפתורים
+            Button[] buttons = { HomeButton, TasksButton, BlockingButton, StatisticsButton, SettingsButton };
+            foreach (Button button in buttons)
+                button.Background = Brushes.Transparent;
 
-                // אם הצליח: מנקה את השדה ומרעננת את הרשימה
-                if (error == null)
-                {
-                    SubjectTextBox.Clear();
-                    LoadSubjects();
-                }
-
-                // מחזירה את הסמן לשדה הקלט
-                SubjectTextBox.Focus();
-            }
-            catch (Exception ex)
-            {
-                ErrorTextBlock.Text = $"שגיאה בשמירה: {ex.Message}";
-            }
+            // מסמנת את הכפתור שנבחר
+            selectedButton.Background = _selectedBrush;
         }
 
-        // שולפת את המקצועות ממסד הנתונים ומציגה אותם ברשימה
-        private void LoadSubjects()
-        {
-            try
-            {
-                SubjectsListBox.ItemsSource = _subjectService.GetSubjects();
-            }
-            catch (Exception ex)
-            {
-                ErrorTextBlock.Text = $"שגיאה בטעינה: {ex.Message}";
-            }
-        }
+        // כל כפתור בתפריט מציג את הדף שלו
+        private void HomeButton_Click(object sender, RoutedEventArgs e)
+            => ShowPage(new HomePage(), HomeButton);
+
+        private void TasksButton_Click(object sender, RoutedEventArgs e)
+            => ShowPage(new TasksPage(), TasksButton);
+
+        private void BlockingButton_Click(object sender, RoutedEventArgs e)
+            => ShowPage(new BlockingPage(), BlockingButton);
+
+        private void StatisticsButton_Click(object sender, RoutedEventArgs e)
+            => ShowPage(new StatisticsPage(), StatisticsButton);
+
+        private void SettingsButton_Click(object sender, RoutedEventArgs e)
+            => ShowPage(new SettingsPage(), SettingsButton);
     }
 }
