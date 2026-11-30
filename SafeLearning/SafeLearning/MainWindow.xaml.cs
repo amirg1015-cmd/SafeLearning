@@ -12,12 +12,16 @@ namespace SafeLearning
         private readonly Brush _selectedBrush =
             new SolidColorBrush(Color.FromRgb(0xDB, 0xEA, 0xFE));
 
+        // הדף הראשי נוצר פעם אחת בלבד, כדי שהטיימר ימשיך לרוץ
+        // גם כשעוברים לדף אחר וחוזרים
+        private readonly HomePage _homePage = new();
+
         public MainWindow()
         {
             InitializeComponent();
 
             // בפתיחה מוצג הדף הראשי
-            ShowPage(new HomePage(), HomeButton);
+            ShowPage(_homePage, HomeButton);
         }
 
         // מציגה דף באזור התוכן ומסמנת את הכפתור שלו בתפריט
@@ -36,7 +40,7 @@ namespace SafeLearning
 
         // כל כפתור בתפריט מציג את הדף שלו
         private void HomeButton_Click(object sender, RoutedEventArgs e)
-            => ShowPage(new HomePage(), HomeButton);
+            => ShowPage(_homePage, HomeButton);
 
         private void TasksButton_Click(object sender, RoutedEventArgs e)
             => ShowPage(new TasksPage(), TasksButton);
