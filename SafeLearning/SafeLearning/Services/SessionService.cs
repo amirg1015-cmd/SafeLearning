@@ -14,6 +14,9 @@ namespace SafeLearning.Services
         // האם יש כרגע סשן פתוח
         public bool IsRunning => _currentSessionId != null;
 
+        // המזהה של הסשן הפתוח, לשימוש רכיב החסימה
+        public int? CurrentSessionId => _currentSessionId;
+
         // פותחת סשן חדש. מחזירה הודעת שגיאה, או null אם הכול הצליח
         public string? StartSession(int? subjectId)
         {

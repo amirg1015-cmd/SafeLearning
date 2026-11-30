@@ -2,16 +2,19 @@
 using System.Windows.Controls;   // UserControl, ComboBoxItem
 using System.Windows.Threading;  // DispatcherTimer
 using SafeLearning.Models;       // Subject
-using SafeLearning.Services;     // SessionService, SubjectService
+using SafeLearning.Services;     // SessionService, SubjectService, AppBlocker
 
 namespace SafeLearning.Views
 {
-    // הדף הראשי: טיימר סשן הלימוד
+    // הדף הראשי: טיימר סשן הלימוד וחסימת התוכנות
     public partial class HomePage : UserControl
     {
         // שכבות הלוגיקה
         private readonly SessionService _sessionService = new();
         private readonly SubjectService _subjectService = new();
+
+        // רכיב החסימה: סוגר תוכנות חסומות בזמן סשן
+        private readonly AppBlocker _appBlocker = new();
 
         // טיימר שמתקתק פעם בשנייה
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -30,6 +33,9 @@ namespace SafeLearning.Views
             // בכל תקתוק של הטיימר תרוץ הפעולה Timer_Tick
             _timer.Tick += Timer_Tick;
 
+            // כשרכיב החסימה סוגר תוכנה, מציגים הודעה
+            _appBlocker.AppBlocked += AppBlocker_AppBlocked;
+
             // בכל פעם שהדף מוצג: רענון המקצועות והסיכום היומי
             Loaded += HomePage_Loaded;
 
@@ -47,7 +53,7 @@ namespace SafeLearning.Views
             UpdateTodaySummary();
         }
 
-        // "התחל": פותחת סשן ומפעילה את הטיימר
+        // "התחל": פותחת סשן, מפעילה את הטיימר ואת החסימה
         private void StartButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -66,6 +72,9 @@ namespace SafeLearning.Views
                 _isPaused = false;
                 _timer.Start();
 
+                // מתחילה לחסום תוכנות, ומתעדת את החסימות בסשן הזה
+                _appBlocker.Start(_sessionService.CurrentSessionId!.Value);
+
                 UpdateButtons();
             }
             catch (Exception ex)
@@ -74,18 +83,21 @@ namespace SafeLearning.Views
             }
         }
 
-        // "השהה" / "המשך": עוצרת או ממשיכה את הטיימר
+        // "השהה" / "המשך": עוצרת או ממשיכה את הטיימר ואת החסימה
         private void PauseButton_Click(object sender, RoutedEventArgs e)
         {
             if (_isPaused)
             {
                 _timer.Start();
+                _appBlocker.Start(_sessionService.CurrentSessionId!.Value);
                 _isPaused = false;
                 PauseButton.Content = "השהה";
             }
             else
             {
+                // בהפסקה מותר לפתוח תוכנות
                 _timer.Stop();
+                _appBlocker.Stop();
                 _isPaused = true;
                 PauseButton.Content = "המשך";
             }
@@ -110,10 +122,17 @@ namespace SafeLearning.Views
                 FinishSession(completed: true);
         }
 
+        // רצה כשרכיב החסימה סגר תוכנה
+        private void AppBlocker_AppBlocked(string appTitle)
+        {
+            ErrorTextBlock.Text = $"התוכנה {appTitle} נחסמה. זה זמן ללמוד!";
+        }
+
         // סוגרת את הסשן, שומרת אותו ומחזירה את המסך למצב התחלתי
         private void FinishSession(bool completed)
         {
             _timer.Stop();
+            _appBlocker.Stop();
 
             try
             {
@@ -132,6 +151,7 @@ namespace SafeLearning.Views
             // איפוס המסך
             _isPaused = false;
             PauseButton.Content = "השהה";
+            ErrorTextBlock.Text = "";
             ShowTime(TimeSpan.FromMinutes(GetSelectedMinutes()));
             UpdateButtons();
             UpdateTodaySummary();
