@@ -1,5 +1,6 @@
-﻿using System.Windows;       // הספרייה של WPF
-using SafeLearning.Data;    // כדי שנוכל להשתמש ב-DatabaseHelper
+﻿using System.Windows;           // הספרייה של WPF
+using SafeLearning.Data;        // כדי להשתמש ב-DatabaseHelper
+using SafeLearning.Services;    // כדי להשתמש ב-SessionService
 
 namespace SafeLearning
 {
@@ -15,6 +16,15 @@ namespace SafeLearning
             {
                 // מכינה את מסד הנתונים והטבלאות
                 DatabaseHelper.Initialize();
+
+                // משחזרת סשנים שלא נסגרו כראוי בפעם הקודמת
+                int recovered = new SessionService().RecoverUnfinishedSessions();
+                if (recovered > 0)
+                {
+                    MessageBox.Show(
+                        "נמצא סשן שלא הסתיים כראוי. זמן הלימוד שנשמר עד אז נשמר בהיסטוריה.",
+                        "שחזור סשן");
+                }
             }
             catch (Exception ex)
             {

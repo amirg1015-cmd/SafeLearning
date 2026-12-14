@@ -26,6 +26,9 @@ namespace SafeLearning.Views
         // האם הסשן מושהה
         private bool _isPaused;
 
+        // האם יש כרגע סשן פתוח (לשימוש החלון הראשי לפני יציאה)
+        public bool IsSessionRunning => _sessionService.IsRunning;
+
         public HomePage()
         {
             InitializeComponent();
@@ -114,6 +117,10 @@ namespace SafeLearning.Views
         {
             _studiedTime += TimeSpan.FromSeconds(1);
 
+            // שמירה שוטפת: כל דקה שלמה נשמרת במסד הנתונים
+            if ((int)_studiedTime.TotalSeconds % 60 == 0)
+                SaveProgress();
+
             TimeSpan remaining = _plannedTime - _studiedTime;
             ShowTime(remaining);
 
@@ -122,10 +129,39 @@ namespace SafeLearning.Views
                 FinishSession(completed: true);
         }
 
+        // שומרת את זמן הלימוד עד עכשיו. תקלה בשמירה לא עוצרת את הטיימר
+        private void SaveProgress()
+        {
+            try
+            {
+                _sessionService.SaveProgress(_studiedTime);
+            }
+            catch (Exception ex)
+            {
+                ErrorTextBlock.Text = $"שגיאה בשמירה השוטפת: {ex.Message}";
+            }
+        }
+
         // רצה כשרכיב החסימה סגר תוכנה
         private void AppBlocker_AppBlocked(string appTitle)
         {
             ErrorTextBlock.Text = $"התוכנה {appTitle} נחסמה. זה זמן ללמוד!";
+        }
+
+        // סוגרת את הסשן בזמן יציאה מהתוכנה, בלי הודעות
+        public void EndSessionOnExit()
+        {
+            _timer.Stop();
+            _appBlocker.Stop();
+
+            try
+            {
+                _sessionService.EndSession(_studiedTime);
+            }
+            catch (Exception)
+            {
+                // אם השמירה נכשלה, השחזור בפתיחה הבאה ישמור את הזמן האחרון
+            }
         }
 
         // סוגרת את הסשן, שומרת אותו ומחזירה את המסך למצב התחלתי

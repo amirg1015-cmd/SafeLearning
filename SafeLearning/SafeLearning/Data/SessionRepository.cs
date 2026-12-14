@@ -26,6 +26,19 @@ namespace SafeLearning.Data
             return Convert.ToInt32(command.ExecuteScalar());
         }
 
+        // שומרת את משך הלימוד עד עכשיו, בלי לסגור את הסשן (שמירה שוטפת)
+        public void UpdateDuration(int sessionId, int durationMinutes)
+        {
+            using var connection = DatabaseHelper.GetConnection();
+            using var command = connection.CreateCommand();
+
+            command.CommandText = "UPDATE Sessions SET DurationMinutes = $duration WHERE Id = $id;";
+            command.Parameters.AddWithValue("$duration", durationMinutes);
+            command.Parameters.AddWithValue("$id", sessionId);
+
+            command.ExecuteNonQuery();
+        }
+
         // סוגרת סשן: שומרת את שעת הסיום ואת משך הלימוד בדקות
         public void End(int sessionId, DateTime endTime, int durationMinutes)
         {
@@ -41,6 +54,24 @@ namespace SafeLearning.Data
             command.Parameters.AddWithValue("$id", sessionId);
 
             command.ExecuteNonQuery();
+        }
+
+        // סוגרת סשנים שלא הסתיימו כראוי (קריסה או כיבוי פתאומי)
+        // שעת הסיום = שעת ההתחלה + הדקות שנשמרו בשמירה השוטפת
+        // מחזירה כמה סשנים שוחזרו
+        public int CloseUnfinished()
+        {
+            using var connection = DatabaseHelper.GetConnection();
+            using var command = connection.CreateCommand();
+
+            // datetime(...) של SQLite מוסיף דקות לתאריך ומחזיר אותו באותו פורמט שלנו
+            command.CommandText = @"
+                UPDATE Sessions
+                SET EndTime = datetime(StartTime, '+' || DurationMinutes || ' minutes')
+                WHERE EndTime IS NULL;";
+
+            // ExecuteNonQuery מחזיר כמה שורות עודכנו
+            return command.ExecuteNonQuery();
         }
 
         // מחזירה כמה דקות נלמדו ביום מסוים

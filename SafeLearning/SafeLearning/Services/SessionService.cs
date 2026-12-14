@@ -2,7 +2,7 @@
 
 namespace SafeLearning.Services
 {
-    // הלוגיקה של סשן הלימוד: פתיחה, סגירה וחישוב זמן
+    // הלוגיקה של סשן הלימוד: פתיחה, שמירה שוטפת, סגירה ושחזור
     public class SessionService
     {
         // האובייקט שעובד מול טבלת Sessions
@@ -33,6 +33,16 @@ namespace SafeLearning.Services
             return null;
         }
 
+        // שמירה שוטפת: שומרת את זמן הלימוד עד עכשיו, בלי לסגור את הסשן
+        public void SaveProgress(TimeSpan studiedTime)
+        {
+            if (_currentSessionId == null)
+                return;
+
+            int minutes = (int)Math.Round(studiedTime.TotalMinutes);
+            _repository.UpdateDuration(_currentSessionId.Value, minutes);
+        }
+
         // סוגרת את הסשן הפתוח. מקבלת את זמן הלימוד בפועל, בלי ההפסקות
         // מחזירה כמה דקות נשמרו
         public int EndSession(TimeSpan studiedTime)
@@ -50,6 +60,13 @@ namespace SafeLearning.Services
             // אין יותר סשן פתוח
             _currentSessionId = null;
             return minutes;
+        }
+
+        // משחזרת סשנים שלא נסגרו כראוי. רצה בפתיחת התוכנה
+        // מחזירה כמה סשנים שוחזרו
+        public int RecoverUnfinishedSessions()
+        {
+            return _repository.CloseUnfinished();
         }
 
         // מחזירה כמה דקות נלמדו היום

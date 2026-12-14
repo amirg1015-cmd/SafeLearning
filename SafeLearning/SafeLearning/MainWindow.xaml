@@ -4,7 +4,8 @@
         Title="Safe Learning"
         Height="600" Width="900"
         WindowStartupLocation="CenterScreen"
-        FlowDirection="RightToLeft">
+        FlowDirection="RightToLeft"
+        Closing="Window_Closing">
 
     <!-- עיצוב משותף לכל כפתורי התפריט -->
     <Window.Resources>

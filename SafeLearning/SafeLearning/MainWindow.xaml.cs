@@ -1,4 +1,5 @@
-﻿using System.Windows;            // Window, RoutedEventArgs
+﻿using System.ComponentModel;     // CancelEventArgs: אפשרות לבטל סגירה
+using System.Windows;            // Window, RoutedEventArgs, MessageBox
 using System.Windows.Controls;   // Button, UserControl
 using System.Windows.Media;      // צבעים
 using SafeLearning.Views;        // הדפים
@@ -22,6 +23,30 @@ namespace SafeLearning
 
             // בפתיחה מוצג הדף הראשי
             ShowPage(_homePage, HomeButton);
+        }
+
+        // רצה רגע לפני שהחלון נסגר
+        private void Window_Closing(object? sender, CancelEventArgs e)
+        {
+            // אין סשן פתוח: אפשר לסגור כרגיל
+            if (!_homePage.IsSessionRunning)
+                return;
+
+            var answer = MessageBox.Show(
+                "יש סשן לימוד פעיל. לסיים את הסשן, לשמור אותו ולצאת?",
+                "יציאה באמצע סשן",
+                MessageBoxButton.YesNo);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                // שומרת את הסשן, והחלון ייסגר
+                _homePage.EndSessionOnExit();
+            }
+            else
+            {
+                // מבטלת את הסגירה: הסשן ממשיך
+                e.Cancel = true;
+            }
         }
 
         // מציגה דף באזור התוכן ומסמנת את הכפתור שלו בתפריט
