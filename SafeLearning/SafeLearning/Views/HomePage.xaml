@@ -43,8 +43,10 @@
         <TextBlock x:Name="ErrorTextBlock" Foreground="#C62828" FontSize="14"
                    HorizontalAlignment="Center" Margin="0,12,0,0"/>
 
-        <!-- סיכום יומי -->
+        <!-- התקדמות לעבר היעד היומי -->
         <TextBlock x:Name="TodayTextBlock" FontSize="16" Foreground="Gray"
-                   HorizontalAlignment="Center" Margin="0,24,0,0"/>
+                   HorizontalAlignment="Center" Margin="0,24,0,6"/>
+        <ProgressBar x:Name="GoalProgressBar" Width="320" Height="14"
+                     HorizontalAlignment="Center" Minimum="0"/>
     </StackPanel>
 </UserControl>

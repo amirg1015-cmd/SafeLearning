@@ -2,16 +2,17 @@
 using System.Windows.Controls;   // UserControl, ComboBoxItem
 using System.Windows.Threading;  // DispatcherTimer
 using SafeLearning.Models;       // Subject
-using SafeLearning.Services;     // SessionService, SubjectService, AppBlocker
+using SafeLearning.Services;     // SessionService, SubjectService, SettingsService, AppBlocker
 
 namespace SafeLearning.Views
 {
-    // הדף הראשי: טיימר סשן הלימוד וחסימת התוכנות
+    // הדף הראשי: טיימר סשן הלימוד, חסימת התוכנות והתקדמות ליעד היומי
     public partial class HomePage : UserControl
     {
         // שכבות הלוגיקה
         private readonly SessionService _sessionService = new();
         private readonly SubjectService _subjectService = new();
+        private readonly SettingsService _settingsService = new();
 
         // רכיב החסימה: סוגר תוכנות חסומות בזמן סשן
         private readonly AppBlocker _appBlocker = new();
@@ -39,19 +40,21 @@ namespace SafeLearning.Views
             // כשרכיב החסימה סוגר תוכנה, מציגים הודעה
             _appBlocker.AppBlocked += AppBlocker_AppBlocked;
 
-            // בכל פעם שהדף מוצג: רענון המקצועות והסיכום היומי
+            // בכל פעם שהדף מוצג: רענון המקצועות, המשך והסיכום היומי
             Loaded += HomePage_Loaded;
 
-            ShowTime(TimeSpan.FromMinutes(GetSelectedMinutes()));
             UpdateButtons();
         }
 
         // רצה כשהדף מוצג
         private void HomePage_Loaded(object sender, RoutedEventArgs e)
         {
-            // בזמן סשן לא מחליפים את רשימת המקצועות
+            // בזמן סשן לא משנים את הבחירות
             if (!_sessionService.IsRunning)
+            {
                 LoadSubjects();
+                SelectDefaultDuration();
+            }
 
             UpdateTodaySummary();
         }
@@ -204,6 +207,27 @@ namespace SafeLearning.Views
                 ShowTime(TimeSpan.FromMinutes(GetSelectedMinutes()));
         }
 
+        // בוחרת ברשימה את משך ברירת המחדל מההגדרות
+        private void SelectDefaultDuration()
+        {
+            try
+            {
+                int defaultMinutes = _settingsService.GetDefaultDurationMinutes();
+
+                foreach (ComboBoxItem item in DurationComboBox.Items)
+                {
+                    if (item.Tag.ToString() == defaultMinutes.ToString())
+                        DurationComboBox.SelectedItem = item;
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorTextBlock.Text = $"שגיאה בטעינת ההגדרות: {ex.Message}";
+            }
+
+            ShowTime(TimeSpan.FromMinutes(GetSelectedMinutes()));
+        }
+
         // מחזירה את מספר הדקות שנבחר (נשמר ב-Tag של כל אפשרות)
         private int GetSelectedMinutes()
         {
@@ -250,12 +274,27 @@ namespace SafeLearning.Views
             }
         }
 
-        // מציגה כמה דקות נלמדו היום
+        // מציגה כמה דקות נלמדו היום ואת ההתקדמות לעבר היעד היומי
         private void UpdateTodaySummary()
         {
             try
             {
-                TodayTextBlock.Text = $"היום למדת: {_sessionService.GetTodayMinutes()} דקות";
+                int minutes = _sessionService.GetTodayMinutes();
+                int goal = _settingsService.GetDailyGoalMinutes();
+
+                // פס ההתקדמות: מ-0 עד היעד. Math.Min: לא יותר מהיעד
+                GoalProgressBar.Maximum = goal;
+                GoalProgressBar.Value = Math.Min(minutes, goal);
+
+                if (minutes >= goal)
+                {
+                    TodayTextBlock.Text = $"כל הכבוד! הגעת ליעד היומי ({minutes} מתוך {goal} דקות)";
+                }
+                else
+                {
+                    int percent = minutes * 100 / goal;
+                    TodayTextBlock.Text = $"היום למדת {minutes} מתוך {goal} דקות ({percent}%)";
+                }
             }
             catch (Exception ex)
             {
