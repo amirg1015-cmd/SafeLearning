@@ -8,17 +8,27 @@ namespace SafeLearning.Data
     public static class DatabaseHelper
     {
         // התיקייה של התוכנה בתוך AppData\Local של המשתמש
-        private static readonly string DatabaseFolder = Path.Combine(
+        private static string _databaseFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "SafeLearning");
 
         // הנתיב המלא לקובץ מסד הנתונים
-        public static readonly string DatabasePath =
-            Path.Combine(DatabaseFolder, "SafeLearning.db");
+        // אפשר לקרוא אותו מכל מקום, אבל לשנות אותו רק דרך UseDatabaseFile
+        public static string DatabasePath { get; private set; } =
+            Path.Combine(_databaseFolder, "SafeLearning.db");
 
-        // פרטי החיבור: איפה הקובץ, והפעלת בדיקת מפתחות זרים
-        private static readonly string ConnectionString =
-            $"Data Source={DatabasePath};Foreign Keys=True";
+        // פרטי החיבור: איפה הקובץ, הפעלת בדיקת מפתחות זרים,
+        // ו-Pooling=False כדי שהקובץ ייסגר מיד בסוף כל חיבור
+        private static string ConnectionString =>
+            $"Data Source={DatabasePath};Foreign Keys=True;Pooling=False";
+
+        // מחליפה את קובץ מסד הנתונים (משמשת את בדיקות היחידה)
+        // כך הבדיקות עובדות על קובץ זמני ולא נוגעות בנתונים האמיתיים
+        public static void UseDatabaseFile(string path)
+        {
+            DatabasePath = path;
+            _databaseFolder = Path.GetDirectoryName(path)!;
+        }
 
         // פותחת חיבור חדש למסד הנתונים ומחזירה אותו
         public static SqliteConnection GetConnection()
@@ -32,7 +42,7 @@ namespace SafeLearning.Data
         public static void Initialize()
         {
             // יוצרת את התיקייה. אם היא כבר קיימת, לא קורה כלום
-            Directory.CreateDirectory(DatabaseFolder);
+            Directory.CreateDirectory(_databaseFolder);
 
             // using סוגר את המשאב אוטומטית בסוף הפעולה
             using var connection = GetConnection();

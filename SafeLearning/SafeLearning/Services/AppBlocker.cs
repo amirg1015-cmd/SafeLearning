@@ -29,15 +29,24 @@ namespace SafeLearning.Services
             _timer.Tick += (sender, e) => CheckProcesses();
         }
 
+        // טוענת את רשימת החסימה ממסד הנתונים, למבנה שמאפשר חיפוש מהיר
+        public void LoadBlockedApps()
+        {
+            _blockedApps = _appRepository.GetAll()
+                .ToDictionary(app => app.ProcessName, StringComparer.OrdinalIgnoreCase);
+        }
+
+        // בודקת אם תוכנה נמצאת ברשימת החסימה (בלי הבדל בין אותיות גדולות לקטנות)
+        public bool IsBlocked(string processName)
+        {
+            return _blockedApps.ContainsKey(processName);
+        }
+
         // מתחילה לחסום, בתחילת סשן
         public void Start(int sessionId)
         {
             _sessionId = sessionId;
-
-            // טוענת את רשימת החסימה פעם אחת, למבנה שמאפשר חיפוש מהיר
-            _blockedApps = _appRepository.GetAll()
-                .ToDictionary(app => app.ProcessName, StringComparer.OrdinalIgnoreCase);
-
+            LoadBlockedApps();
             CheckProcesses();
             _timer.Start();
         }
