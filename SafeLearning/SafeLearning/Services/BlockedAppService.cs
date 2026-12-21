@@ -13,13 +13,28 @@ namespace SafeLearning.Services
         // StringComparer.OrdinalIgnoreCase: ההשוואה לא מבחינה בין אותיות גדולות וקטנות
         private static readonly HashSet<string> ProtectedProcesses = new(StringComparer.OrdinalIgnoreCase)
         {
+            // ליבת Windows
             "explorer", "svchost", "csrss", "winlogon", "wininit", "lsass",
-            "services", "smss", "dwm", "System", "taskmgr",
+            "services", "smss", "dwm", "System", "taskmgr", "conhost",
+            "RuntimeBroker", "sihost", "ctfmon", "fontdrvhost",
+
+            // ממשק Windows: תפריט התחל, חיפוש, מקלדת, הגדרות ואפליקציות מה-Store
+            "ApplicationFrameHost", "TextInputHost", "SystemSettings",
+            "ShellExperienceHost", "StartMenuExperienceHost",
+            "SearchHost", "SearchApp", "LockApp",
+
+            // התוכנה שלנו וסביבת הפיתוח
             "SafeLearning", "devenv"
         };
 
         // האובייקט שעובד מול טבלת BlockedApps
         private readonly BlockedAppRepository _repository = new();
+
+        // בודקת אם תוכנה מוגנת. static: אפשר לקרוא לה בלי ליצור אובייקט
+        public static bool IsProtected(string processName)
+        {
+            return ProtectedProcesses.Contains(processName);
+        }
 
         // מוסיפה תוכנה לרשימה. מחזירה הודעת שגיאה, או null אם הכול הצליח
         public string? AddApp(string title, string processName)
@@ -44,7 +59,7 @@ namespace SafeLearning.Services
                 return $"השם יכול להכיל עד {MaxNameLength} תווים.";
 
             // בדיקה: לא תוכנה מוגנת
-            if (ProtectedProcesses.Contains(processName))
+            if (IsProtected(processName))
                 return "אי אפשר לחסום תוכנה חיונית של המערכת.";
 
             // בדיקה: התוכנה עוד לא ברשימה

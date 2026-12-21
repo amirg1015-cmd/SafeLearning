@@ -104,8 +104,14 @@ namespace SafeLearning.Views
                 using (process)
                 {
                     // רק תוכנות עם חלון שהמשתמש רואה
-                    if (process.MainWindowHandle != IntPtr.Zero)
-                        names.Add(process.ProcessName);
+                    if (process.MainWindowHandle == IntPtr.Zero)
+                        continue;
+
+                    // מדלגים על תוכנות מוגנות, כדי שלא יהיה אפשר לבחור בהן
+                    if (BlockedAppService.IsProtected(process.ProcessName))
+                        continue;
+
+                    names.Add(process.ProcessName);
                 }
             }
 
