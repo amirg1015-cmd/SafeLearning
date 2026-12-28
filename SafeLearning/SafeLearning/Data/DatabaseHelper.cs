@@ -8,22 +8,31 @@ namespace SafeLearning.Data
     public static class DatabaseHelper
     {
         // התיקייה של התוכנה בתוך AppData\Local של המשתמש
-        private static string _databaseFolder = Path.Combine(
+        private static readonly string DefaultFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "SafeLearning");
 
-        // הנתיב המלא לקובץ מסד הנתונים
-        // אפשר לקרוא אותו מכל מקום, אבל לשנות אותו רק דרך UseDatabaseFile
-        public static string DatabasePath { get; private set; } =
-            Path.Combine(_databaseFolder, "SafeLearning.db");
+        // קובץ הנתונים האמיתי של המשתמש
+        public static readonly string RealDatabasePath = Path.Combine(DefaultFolder, "SafeLearning.db");
+
+        // קובץ נפרד לנתוני הדגמה, כדי לא לגעת בנתונים האמיתיים
+        public static readonly string DemoDatabasePath = Path.Combine(DefaultFolder, "SafeLearning_Demo.db");
+
+        // התיקייה של הקובץ שבשימוש כרגע
+        private static string _databaseFolder = DefaultFolder;
+
+        // הקובץ שבשימוש כרגע. בפתיחת התוכנה: תמיד הקובץ האמיתי
+        public static string DatabasePath { get; private set; } = RealDatabasePath;
+
+        // האם התוכנה נמצאת כרגע במצב הדגמה
+        public static bool IsDemoMode => DatabasePath == DemoDatabasePath;
 
         // פרטי החיבור: איפה הקובץ, הפעלת בדיקת מפתחות זרים,
         // ו-Pooling=False כדי שהקובץ ייסגר מיד בסוף כל חיבור
         private static string ConnectionString =>
             $"Data Source={DatabasePath};Foreign Keys=True;Pooling=False";
 
-        // מחליפה את קובץ מסד הנתונים (משמשת את בדיקות היחידה)
-        // כך הבדיקות עובדות על קובץ זמני ולא נוגעות בנתונים האמיתיים
+        // מחליפה את קובץ מסד הנתונים (משמשת את מצב ההדגמה ואת בדיקות היחידה)
         public static void UseDatabaseFile(string path)
         {
             DatabasePath = path;

@@ -12,6 +12,9 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -57,12 +60,31 @@
         <TextBlock x:Name="SettingsMessageTextBlock" Grid.Row="3"
                    FontSize="14" Margin="0,0,0,16"/>
 
-        <!-- ===== חלק 2: מקצועות ===== -->
-        <TextBlock Grid.Row="4" Text="מקצועות"
+        <!-- ===== חלק 2: מצב הדגמה ===== -->
+        <TextBlock Grid.Row="4" Text="נתוני הדגמה"
+                   FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+
+        <!-- הסבר על המצב הנוכחי -->
+        <TextBlock x:Name="DemoStateTextBlock" Grid.Row="5" FontSize="14"
+                   TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,6"/>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,0,0,4">
+            <Button x:Name="DemoButton" FontSize="16" Padding="16,4"
+                    Click="DemoButton_Click"/>
+            <Button x:Name="ResetDemoButton" Content="צור נתוני הדגמה מחדש" FontSize="16"
+                    Padding="16,4" Margin="8,0,0,0" Click="ResetDemoButton_Click"/>
+        </StackPanel>
+
+        <!-- הודעה על פעולות ההדגמה -->
+        <TextBlock x:Name="DemoMessageTextBlock" Grid.Row="7"
+                   FontSize="14" Margin="0,0,0,16"/>
+
+        <!-- ===== חלק 3: מקצועות ===== -->
+        <TextBlock Grid.Row="8" Text="מקצועות"
                    FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
         <!-- שדה הקלט וכפתור ההוספה -->
-        <Grid Grid.Row="5">
+        <Grid Grid.Row="9">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -78,15 +100,11 @@
         </Grid>
 
         <!-- הודעת שגיאה של המקצועות -->
-        <TextBlock x:Name="ErrorTextBlock" Grid.Row="6"
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="10"
                    Foreground="#C62828" FontSize="14" Margin="0,6,0,6"/>
 
-        <!-- כותרת הרשימה -->
-        <TextBlock Grid.Row="7" Text="המקצועות שלי:"
-                   FontSize="16" FontWeight="Bold" Margin="0,4,0,6"/>
-
         <!-- רשימת המקצועות מתוך מסד הנתונים -->
-        <ListBox x:Name="SubjectsListBox" Grid.Row="8"
-                 DisplayMemberPath="Name" FontSize="16"/>
+        <ListBox x:Name="SubjectsListBox" Grid.Row="11"
+                 DisplayMemberPath="Name" FontSize="16" MinHeight="80"/>
     </Grid>
 </UserControl>
