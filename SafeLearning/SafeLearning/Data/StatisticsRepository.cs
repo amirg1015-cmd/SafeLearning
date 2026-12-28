@@ -72,6 +72,22 @@ namespace SafeLearning.Data
             return result;
         }
 
+        // מחזירה כמה סשנים היו בטווח התאריכים (רק סשנים שנלמדה בהם לפחות דקה)
+        public int GetSessionCount(DateTime from, DateTime to)
+        {
+            using var connection = DatabaseHelper.GetConnection();
+            using var command = connection.CreateCommand();
+
+            command.CommandText = @"
+                SELECT COUNT(*)
+                FROM Sessions
+                WHERE StartTime >= $from AND StartTime < $to AND DurationMinutes > 0;";
+            command.Parameters.AddWithValue("$from", ToText(from));
+            command.Parameters.AddWithValue("$to", ToText(to));
+
+            return Convert.ToInt32(command.ExecuteScalar());
+        }
+
         // מחזירה כמה מטלות יש בסך הכול, וכמה מהן בוצעו
         public (int Total, int Done) GetTaskCounts()
         {
